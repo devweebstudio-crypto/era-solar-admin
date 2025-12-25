@@ -1,0 +1,79 @@
+<!-- Replace the entire <script> section at the end of the file with this: -->
+
+<script>
+    // REMOVE OR COMMENT OUT THE OLD SUPABASE CONFIG SECTION (lines around 1257-1261)
+    // const SUPABASE_URL = 'https://xmfsulbidgqnpxmmtelz.supabase.co';
+    // const SUPABASE_ANON_KEY = 'sb_publishable_f4Xns7ldpGnbIf0vjGMAoQ_tyWFw0Ex';
+    // const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    
+    // INSTEAD, USE THIS UPDATED SECTION:
+    
+    // Check if supabase is already declared
+    if (typeof supabase === 'undefined') {
+        // Supabase Configuration
+        const SUPABASE_URL = 'https://xmfsulbidgqnpxmmtelz.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_f4Xns7ldpGnbIf0vjGMAoQ_tyWFw0Ex';
+        
+        // Initialize Supabase with better CORS handling
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: {
+                persistSession: true,
+                autoRefreshToken: true,
+            },
+            global: {
+                headers: {
+                    'apikey': SUPABASE_ANON_KEY,
+                    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                }
+            },
+            db: {
+                schema: 'public'
+            }
+        });
+    }
+    
+    // ImageBB Configuration
+    const IMAGEBB_API_KEY = '633aa2bc06f9f04bf539fbb5c6b47036';
+    
+    // Global Variables
+    let currentUser = null;
+    let categories = [];
+    let products = [];
+    let enquiries = [];
+    let uploadedImages = [];
+    let deleteItem = { type: null, id: null };
+    
+    // Login Functionality
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        
+        // Simple authentication (in production, use Supabase Auth)
+        if (username === 'admin' && password === 'admin123') {
+            currentUser = { username: 'admin', email: 'admin@erasolar.com' };
+            localStorage.setItem('solar_admin', 'logged_in');
+            showNotification('Login successful!', 'success');
+            
+            setTimeout(() => {
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('adminDashboard').style.display = 'block';
+                loadDashboard();
+            }, 500);
+        } else {
+            showNotification('Invalid credentials! Try admin/admin123', 'error');
+        }
+    });
+    
+    // Check if already logged in
+    if (localStorage.getItem('solar_admin') === 'logged_in') {
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('adminDashboard').style.display = 'block';
+        currentUser = { username: 'admin', email: 'admin@erasolar.com' };
+        loadDashboard();
+    }
+    
+    // Rest of your JavaScript code continues below...
+    // [ALL THE REST OF YOUR JAVASCRIPT CODE REMAINS THE SAME]
+</script>
